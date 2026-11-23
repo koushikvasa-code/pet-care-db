@@ -1,0 +1,14 @@
+
+=== Running pet_care_db Test Suite ===
+
+[PASS] TC-01: CRUD Create & Read (adopters) -> Inserted & read adopter_id=1021
+[PASS] TC-02: CRUD Update (adopters) -> Updated phone='555-9999'
+[PASS] TC-03: CRUD Delete (adopters) -> Remaining rows for id=1021: 0
+[PASS] TC-04: FK Constraint Rejection (appointments) -> Rejected non-existent animal_id=-99999
+[PASS] TC-05: Complex Query (JOIN + GROUP BY) -> Top types -> Cat: 9285, Dog: 6445, Kitten: 1542
+[PASS] TC-06: Complex Query (5-table JOIN + Window) -> Returned 5 rows; running_total >= revenue verified
+[PASS] TC-07: Transaction COMMIT (medications) -> stock_qty 100 -> 99 (restored to 100)
+[PASS] TC-08: Transaction ROLLBACK on Error -> Error caught; stock_qty remained 100
+
+=== Summary: 8/8 tests passed ===
+
