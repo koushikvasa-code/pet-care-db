@@ -2,12 +2,14 @@ CREATE DATABASE IF NOT EXISTS pet_care_db
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 
+
 USE pet_care_db;
 
 CREATE TABLE IF NOT EXISTS shelters (
     shelter_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
-    address VARCHAR(255),
+    address VARCHAR(255),INSERT INTO animal_types (type_id, type_name)
+    VALUES (type_id:int, 'type_name:varchar');
     city VARCHAR(100),
     phone VARCHAR(30),
     email VARCHAR(150),
