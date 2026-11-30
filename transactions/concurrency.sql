@@ -163,8 +163,9 @@ USE pet_care_db;
 
 -- Select unused IDs for temporary test records.
 SET @test_animal = (
-    SELECT LEAST(COALESCE(MIN(animal_id), 0), 0) - 1 FROM animals
+    SELECT COALESCE(MAX(animal_id), 0) + 1 FROM animals
 );
+
 SET @test_source = (
     SELECT COALESCE(MAX(source_record_id), 0) + 1 FROM intakes
 );
@@ -175,6 +176,8 @@ SET @adopter2 = (SELECT adopter_id FROM adopters ORDER BY adopter_id LIMIT 1 OFF
 SELECT @test_animal AS animal_id, @test_source AS source_record_id,
        @type_id AS type_id, @shelter_id AS shelter_id,
        @adopter1 AS adopter_1, @adopter2 AS adopter_2;
+
+START TRANSACTION;
 
 -- Create the test animal.
 INSERT INTO animals (animal_id, name, type_id, shelter_id, status)
@@ -236,7 +239,7 @@ SET @test_app2 = (
 SELECT @test_animal AS animal_id, @test_app2 AS application_2;
 
 
--- Test 6: Preventing Double Adoption After COMMIT
+-- Test 3: Preventing Double Adoption After COMMIT
 
 -- This test simulates two sessions attempting to adopt the same animal using different applications.
 -- Session 1 completes the adoption.
@@ -337,7 +340,7 @@ JOIN adoption_applications aa
     ON ad.application_id = aa.application_id
 WHERE aa.animal_id = @test_animal;
 
--- Test 6 Cleanup: Remove Temporary Test Data
+-- Test 3 Cleanup: Remove Temporary Test Data
 -- Terminal 1
 
 START TRANSACTION;

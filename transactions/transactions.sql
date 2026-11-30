@@ -59,7 +59,7 @@ SELECT @animal_id AS animal_id,
 -- Begin transaction
 START TRANSACTION;
 
--- Temporarily approve the applications
+-- Temporarily approve the application
 UPDATE adoption_applications
 SET status = 'Approved'
 WHERE application_id = @application_id
@@ -79,7 +79,13 @@ FROM adoption_applications
 WHERE application_id = @application_id;
 
 -- Test 2: Demonstrating COMMIT
--- This test changes an adoption application's status from Pending to Approved and back to Pending
+-- This test demonstrates that a committed change persists.
+-- A separate cleanup transaction restores the original status.
+
+-- Verify the initial status
+SELECT application_id, animal_id, adopter_id, status
+FROM adoption_applications
+WHERE application_id = @application_id;
 
 START TRANSACTION;
 
@@ -88,7 +94,16 @@ SET status = 'Approved'
 WHERE application_id = @application_id
   AND status = 'Pending';
 
--- Restore the original status
+COMMIT;
+
+-- Verify that the committed change persists
+SELECT application_id, animal_id, adopter_id, status
+FROM adoption_applications
+WHERE application_id = @application_id;
+
+-- Cleanup: Restore the original status
+START TRANSACTION;
+
 UPDATE adoption_applications
 SET status = 'Pending'
 WHERE application_id = @application_id
@@ -96,10 +111,11 @@ WHERE application_id = @application_id
 
 COMMIT;
 
--- Verify the final status
+-- Verify that the original status is restored
 SELECT application_id, animal_id, adopter_id, status
 FROM adoption_applications
 WHERE application_id = @application_id;
+
 
 
 -- Test 3: Demonstrating Atomicity with Multiple Tables
