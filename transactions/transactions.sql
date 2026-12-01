@@ -155,14 +155,18 @@ LEFT JOIN adoptions ad
     ON aa.application_id = ad.application_id
 WHERE aa.application_id = @application_id;
 
+-- We can see that all three operations have been executed successfully within the transaction,
+-- but the changes have not been committed yet.
 ROLLBACK;
 
 -- Verify the original state is restored
+-- The animal becomes Available again, the application returns to Pending, and the adoption record is removed
+
 SELECT
     a.animal_id,
     a.status AS animal_status,
     aa.application_id,
-    aa.status AS application_status,
+    aa.status AS application_status
     ad.adoption_id
 FROM animals a
 JOIN adoption_applications aa

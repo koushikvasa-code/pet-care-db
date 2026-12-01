@@ -161,7 +161,7 @@ WHERE application_id IN (@app1, @app2);
 
 USE pet_care_db;
 
--- Select unused IDs for temporary test records.
+-- generate unused IDs and source record IDs for temporary test records.
 SET @test_animal = (
     SELECT COALESCE(MAX(animal_id), 0) + 1 FROM animals
 );
@@ -169,6 +169,9 @@ SET @test_animal = (
 SET @test_source = (
     SELECT COALESCE(MAX(source_record_id), 0) + 1 FROM intakes
 );
+
+-- retrieve an existing animal type ID, shelter ID, and two different adopter IDs
+
 SET @type_id = (SELECT MIN(type_id) FROM animal_types);
 SET @shelter_id = (SELECT MIN(shelter_id) FROM shelters);
 SET @adopter1 = (SELECT adopter_id FROM adopters ORDER BY adopter_id LIMIT 1);
@@ -179,11 +182,11 @@ SELECT @test_animal AS animal_id, @test_source AS source_record_id,
 
 START TRANSACTION;
 
--- Create the test animal.
+-- Create the test animal and set status to available.
 INSERT INTO animals (animal_id, name, type_id, shelter_id, status)
 VALUES (@test_animal, 'ConcurrencyTest', @type_id, @shelter_id, 'Available');
 
--- Create two pending adoption applications
+-- Create two pending adoption applications from different adopters for the same animal
 INSERT INTO adoption_applications
     (animal_id, adopter_id, application_date, status)
 VALUES
@@ -224,6 +227,8 @@ SELECT @test_animal AS animal_id, @test_app1 AS application_1,
 
 USE pet_care_db;
 
+-- We retrieve the same temporary animal ID and the second adoption application ID.
+-- Allows both sessions to attempt to process different applications for the same animal.
 SET @test_animal = (
     SELECT animal_id FROM animals
     WHERE name = 'ConcurrencyTest' AND status = 'Available'
@@ -248,6 +253,8 @@ SELECT @test_animal AS animal_id, @test_app2 AS application_2;
 -- Session 1
 
 USE pet_care_db;
+
+-- set the isolation level to READ COMMITTED, which prevents dirty reads.
 SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 START TRANSACTION;
 
