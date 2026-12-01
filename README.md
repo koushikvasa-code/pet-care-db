@@ -23,7 +23,7 @@ pip install sqlalchemy mysql-connector-python faker
 ### 1. Initialize the Database Schema
 Navigate to the project root directory and log into MySQL with local file reading permissions:
 ```bash
-cd /Users/koushikvasa/pet-care-db
+cd pet-care-db
 mysql -u root -p --local-infile=1
 ```
 Drop any existing conflicts and create the fresh schema:
