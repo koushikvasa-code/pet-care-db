@@ -166,7 +166,7 @@ SELECT
     a.animal_id,
     a.status AS animal_status,
     aa.application_id,
-    aa.status AS application_status
+    aa.status AS application_status,
     ad.adoption_id
 FROM animals a
 JOIN adoption_applications aa
